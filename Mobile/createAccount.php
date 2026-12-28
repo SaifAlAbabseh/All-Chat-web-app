@@ -26,6 +26,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="<?= asset('../Extra/styles/cssFiles/themes.css') ?>" />
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="<?= asset('../scripts/commonMethods.js') ?>"></script>
     <title>Mobile Sign Up</title>
 </head>
 
@@ -48,85 +49,12 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
                 </tr>
                 <tr>
                     <td colspan="2">
-                        <input type="password" name="signupuserpassword" class="inputfield" id="signupuserpassword_field" placeholder="Enter Password.." required />
+                        <input type="password" name="signupuserpassword" class="inputfield" id="signupuserpassword_field" placeholder="Enter Password.." data-password-toggle required />
                     </td>
                 </tr>
                 <tr>
                     <td colspan="2">
-                        <input type="password" name="signupuserconfirmpassword" class="inputfield" id="signupuserconfirmpassword_field" placeholder="Confirm Password.." required />
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <br>
-                        <input type="submit" name="signupButton" class="buttontag" id="signup_buttontag" value="SIGNUP" />
-                    </td>
-                    <td>
-                        <br>
-                        <input type="reset" name="signup_clearbutton" class="buttontag" id="signup_buttontagclear" value="CLEAR" />
-                    </td>
-                </tr>
-            </table>
-            <br>
-            <div class="captchaOuterBoxParent">
-                <?php
-
-                function showCaptcha()
-                {
-                    $_SESSION["code"] = "";
-
-                    $how_many_chars = rand(4, 6);
-                    for ($i = 1; $i <= $how_many_chars; $i++) {
-                        $_SESSION["code"] .= generateRandomChar();
-                    }
-
-                    echo "<img width='200' height='50' src='../captcha.php' id='captchaBox'>";
-                }
-
-                showCaptcha();
-
-                ?>
-                <input type="text" name="signup_code_field" class="inputfield captchaInputField" placeholder="Code.." required />
-            </div>
-            <h2 class="invalid" id="invalidforsignup">
-                INVALID
-            </h2>
-        </form>
-    </div>
-</body>
-    <link rel="icon" type="image/x-icon" href="../Extra/images/favicon.ico">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="<?= asset('../Extra/styles/cssFiles/themes.css') ?>" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <title>Mobile Sign Up</title>
-</head>
-
-<body>
-    <div class="signup_box">
-        <h1 class="boxupperlabel">
-            Sign Up
-        </h1>
-        <form action="" method="post" autocomplete="off" class="forms signupForm">
-            <table>
-                <tr>
-                    <td colspan="2">
-                        <input type="email" name="signupemail" class="inputfield" id="signupemail_inputfield" placeholder="Enter Your Email.." required />
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2">
-                        <input type="text" name="signupusername" class="inputfield" id="signupusername_inputfield" placeholder="Enter Username.." required />
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2">
-                        <input type="password" name="signupuserpassword" class="inputfield" id="signupuserpassword_field" placeholder="Enter Password.." required />
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2">
-                        <input type="password" name="signupuserconfirmpassword" class="inputfield" id="signupuserconfirmpassword_field" placeholder="Confirm Password.." required />
+                        <input type="password" name="signupuserconfirmpassword" class="inputfield" id="signupuserconfirmpassword_field" placeholder="Confirm Password.." data-password-toggle required />
                     </td>
                 </tr>
                 <tr>
@@ -185,13 +113,7 @@ function generateSignupCode()
 
 
 if (isset($_POST["signupButton"]) || isset($_POST["verification_button"])) {
-    echo "<script>
-        var temp = document.createElement('div');
-        temp.setAttribute('id', 'loading_box_outer_id');
-        temp.setAttribute('class', 'loading_box_outer');
-        temp.innerHTML = '<div class=loading_bar></div><h3 class=loading_label>Sending Email...</h3>';
-        document.body.appendChild(temp);
-    </script>";
+    echo "<script>showLoadingBox({ label: 'Sending Email...', immediate: true });</script>";
     ob_flush();
     flush();
     extract($_POST);
@@ -262,9 +184,7 @@ if (isset($_POST["signupButton"]) || isset($_POST["verification_button"])) {
                             if (sendVerificationCodeMail("signup", $signupemail, $un, $_SESSION["signup_code"])) {
                                 echo
                                 "<script>
-                                    if(document.getElementById('loading_box_outer_id')){
-                                        document.getElementById('loading_box_outer_id').style.display='none';
-                                    }
+                                    hideLoadingBox();
                                 </script>
                                 <div id='email_verification_box_parent'>
                                     <div id='email_verification_box'>

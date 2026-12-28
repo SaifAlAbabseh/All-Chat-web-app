@@ -28,6 +28,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
     $old_code = $_SESSION["code"];
     unset($_SESSION["code"]);
 }
+$showAppVersionsModal = strtolower(trim((string) getVarFromEnv('SHOW_APP_VERSIONS_MODAL'))) === 'true';
 ?>
 <!DOCTYPE html>
 <html>
@@ -47,6 +48,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
             document.body.classList.add('light-mode');
         });
         $(document).ready(function() {
+            <?php if ($showAppVersionsModal): ?>
             var temp = 1;
             temp = parseInt("<?php if (isset($_REQUEST) && isset($_REQUEST["t"])) {echo "0";} ?>");
             if (isNaN(temp)) {
@@ -57,6 +59,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
                 });
                 $("#mainDialogBox").show();
             }
+            <?php endif; ?>
 
             // Populate saved creds
             let savedUser = localStorage.getItem("all_chat-username");
@@ -158,6 +161,12 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
             background: #fff !important;
             border-color: #0162AF !important;
             box-shadow: 0 0 15px rgba(1, 98, 175, 0.15), inset 0 1px 3px rgba(0,0,0,0.05) !important;
+        }
+        .password-field-wrapper {
+            margin-bottom: 15px;
+        }
+        .password-field-wrapper .inputfield {
+            margin-bottom: 0 !important;
         }
         .buttontag {
             background: linear-gradient(135deg, #0162AF 0%, #004d8c 100%) !important;
@@ -403,6 +412,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
 </head>
 
 <body>
+    <?php if ($showAppVersionsModal): ?>
     <div id="mainDialogBox">
         <button id="exit">X</button>
         <div id="main-dialog-inner">
@@ -411,6 +421,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
             <a class="otherPlatformDownloadLink" download href="Extra/other_platforms/All Chat.apk">Android Version Download</a>
         </div>
     </div>
+    <?php endif; ?>
     <div class="outer_reqs_box" onclick="hide()">
         <div class="reqs" id="username_reqs">
             <p>
@@ -443,7 +454,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
                         </tr>
                         <tr>
                             <td colspan="2">
-                                <input type="password" name="userpassword" class="inputfield" id="userpassword_field" placeholder="Enter Password.." required />
+                                <input type="password" name="userpassword" class="inputfield" id="userpassword_field" placeholder="Enter Password.." data-password-toggle required />
                             </td>
                         </tr>
                         <tr>
@@ -502,7 +513,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
                         </tr>
                         <tr>
                             <td colspan="2">
-                                <input type="password" name="signupuserpassword" class="inputfield" id="signupuserpassword_field" placeholder="Enter Password.." required />
+                                <input type="password" name="signupuserpassword" class="inputfield" id="signupuserpassword_field" placeholder="Enter Password.." data-password-toggle required />
                             </td>
                             <td>
                                 <div class="i" id="passreq">i</div>
@@ -510,7 +521,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
                         </tr>
                         <tr>
                             <td colspan="2">
-                                <input type="password" name="signupuserconfirmpassword" class="inputfield" id="signupuserconfirmpassword_field" placeholder="Confirm Password.." required />
+                                <input type="password" name="signupuserconfirmpassword" class="inputfield" id="signupuserconfirmpassword_field" placeholder="Confirm Password.." data-password-toggle required />
                             </td>
                         </tr>
                         <tr>
@@ -557,6 +568,7 @@ if (isset($_SESSION) && isset($_SESSION["code"])) {
 
 
 
+    <script src="<?= asset('scripts/commonMethods.js') ?>"></script>
     <script src="<?= asset('scripts/index.js') ?>"></script>
 </body>
 
@@ -624,8 +636,7 @@ if (isset($_POST) && (isset($_POST["loginButton"]) || isset($_POST["signupButton
                 if (sendVerificationCodeMail("login", $db_email, $un, $_SESSION["login_code"])) {
                     echo
                     "<script>
-                        $('#loading_box_outer_id').stop(true, true).css({opacity: 0, 'z-index': '-100'});
-                        $('#main_box-id').stop(true, true).css({'pointer-events': 'all', opacity: 1});
+                        hideLoadingBox('main_box-id');
                     </script>
                     <div id='email_verification_box_parent'>
                         <div id='email_verification_box'>
@@ -726,8 +737,7 @@ if (isset($_POST) && (isset($_POST["loginButton"]) || isset($_POST["signupButton
                                 if (sendVerificationCodeMail("signup", $signupemail, $un, $_SESSION["signup_code"])) {
                                     echo
                                     "<script>
-                                        $('#loading_box_outer_id').stop(true, true).css({opacity: 0, 'z-index': '-100'});
-                                        $('#main_box-id').stop(true, true).css({'pointer-events': 'all', opacity: 1});
+                                        hideLoadingBox('main_box-id');
                                     </script>
                                     <div id='email_verification_box_parent'>
                                     <div id='email_verification_box'>
@@ -832,8 +842,7 @@ if (isset($_POST) && (isset($_POST["loginButton"]) || isset($_POST["signupButton
             } else {
                 echo
                 "<script>
-                    $('#loading_box_outer_id').stop(true, true).css({opacity: 0, 'z-index': '-100'});
-                    $('#main_box-id').stop(true, true).css({'pointer-events': 'all', opacity: 1});
+                    hideLoadingBox('main_box-id');
                 </script>
                 <div id='email_verification_box_parent'>
                     <div id='email_verification_box'>
@@ -881,8 +890,7 @@ if (isset($_POST) && (isset($_POST["loginButton"]) || isset($_POST["signupButton
             } else {
                 echo
                 "<script>
-                    $('#loading_box_outer_id').stop(true, true).css({opacity: 0, 'z-index': '-100'});
-                    $('#main_box-id').stop(true, true).css({'pointer-events': 'all', opacity: 1});
+                    hideLoadingBox('main_box-id');
                 </script>
                 <div id='email_verification_box_parent'>
                     <div id='email_verification_box'>

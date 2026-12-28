@@ -234,74 +234,6 @@ if (isset($_POST) && isset($_POST["rejectFriendRequestButton"])) {
     <script src="<?= asset('../scripts/main.js') ?>"></script>
     <script src="<?= asset('../scripts/commonMethods.js') ?>"></script>
     <script>
-        function hideMainBoxBeforeLoading(box_id) {
-            $("#" + box_id + "").css({
-                'pointer-events': 'none',
-                'user-select': 'none',
-                'opacity': '0'
-            });
-        }
-
-        function showLoadingBox() {
-            let temp = document.createElement('div');
-            temp.setAttribute('id', 'loading_box_outer_id');
-            temp.setAttribute('class', 'loading_box_outer');
-            temp.innerHTML = '<div class=loading_bar></div><h3 class=loading_label>Loading</h3>';
-            temp.style.opacity = '0';
-            document.body.appendChild(temp);
-            $('#loading_box_outer_id').animate({
-                opacity: 1
-            }, 1000);
-        }
-
-        function showLoadingBoxForLogout() {
-            document.body.removeChild(document.getElementById("loading_box_outer_id"));
-            let temp = document.createElement('div');
-            temp.setAttribute('id', 'loading_box_outer_id');
-            temp.setAttribute('class', 'loading_box_outer');
-            temp.innerHTML = '<div class=loading_bar></div><h3 class=loading_label>Loading</h3>';
-            temp.style.opacity = '0';
-            document.body.appendChild(temp);
-            $('#loading_box_outer_id').animate({
-                opacity: 1
-            }, 1000);
-        }
-
-        function returnAfterLoading(box_id) {
-            setTimeout(function() {
-                $("#" + box_id + "").css({
-                    'pointer-events': 'all'
-                });
-                $("#" + box_id + "").animate({
-                    opacity: 1
-                }, 1000);
-                $('#loading_box_outer_id').animate({
-                    opacity: 0
-                }, 1000);
-                $('#loading_box_outer_id').css({
-                    'z-index': '-100'
-                });
-            }, 5000);
-        }
-
-        function returnAfterLoadingForLogout() {
-            setTimeout(function() {
-                window.location.replace('Logout/');
-            }, 5000);
-        }
-
-        function startLoadingToLogout(box_id) {
-            hideMainBoxBeforeLoading(box_id);
-            showLoadingBoxForLogout();
-            returnAfterLoadingForLogout();
-        }
-
-        function startLoading(box_id) {
-            hideMainBoxBeforeLoading(box_id);
-            showLoadingBox();
-            returnAfterLoading(box_id);
-        }
-
         $(document).ready(function() {
             // Theme toggle logic
             const currentTheme = localStorage.getItem('theme') || 'dark';
@@ -336,7 +268,11 @@ if (isset($_POST) && isset($_POST["rejectFriendRequestButton"])) {
                 updateThemeButtons();
             });
 
-            startLoading('whole_box_id');
+            startLoading('whole_box_id', {
+                immediateHide: true,
+                socket: () => window.wsMain,
+                connectingLabel: 'Connecting...'
+            });
             $("#create_group_button").click(function() {
                 $("#whole_box_id").css({
                     "pointer-events": "none",
@@ -503,7 +439,7 @@ if (isset($_POST) && isset($_POST["rejectFriendRequestButton"])) {
             <p style="color:#ccc; margin-bottom: 30px;">Are you sure you want to log out of All Chat?</p>
             <div class="custom-modal-actions">
                 <button onclick="closeLogoutModal()" class="btn-cancel">Cancel</button>
-                <button onclick="closeLogoutModal(); startLoadingToLogout('whole_box_id');" class="btn-confirm">Logout</button>
+                <button onclick="closeLogoutModal(); startLoading('whole_box_id', { label: 'Logging out...', immediateHide: true, onComplete: function() { window.location.replace('Logout/'); } });" class="btn-confirm">Logout</button>
             </div>
         </div>
     </div>

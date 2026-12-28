@@ -112,20 +112,6 @@ body {
     font-style: italic;
 }
 
-.loading_box_outer {
-    border-radius: 10px;
-    width: 30%;
-    height: 150px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    user-select: none;
-    position: absolute;
-    left: 35%;
-    top: 40%;
-}
-
 @media only screen and (max-width:950px) {
     .main_box {
         display: block;
@@ -917,30 +903,203 @@ body.light-mode .otherPlatformDownloadLink:hover {
     background-color: #0162AF;
 }
 
-.loading_bar {
-    background-color: red;
-    border-radius: 10px;
-    width: 20vw;
-    height: 20px;
-    border-left: solid 0vw #0162AF;
-    animation: loadingAnimate linear 5s 1 alternate;
+/* Modern Theme-Aware Loading Screen */
+.loading_box_outer {
+    --loader-bg: rgba(31, 35, 44, 0.78);
+    --loader-border: rgba(255, 255, 255, 0.12);
+    --loader-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 45px rgba(1, 98, 175, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --loader-track: rgba(255, 255, 255, 0.08);
+    --loader-primary: #22d3ee;
+    --loader-primary-deep: #0162AF;
+    --loader-accent: #F76D57;
+    --loader-accent-soft: #ff9c8a;
+    --loader-core: #22d3ee;
+    --loader-core-glow: rgba(34, 211, 238, 0.28);
+    --loader-text: #f1f5f9;
+    --loader-bar-track: rgba(255, 255, 255, 0.08);
+    --loader-primary-glow: drop-shadow(0 0 8px rgba(34, 211, 238, 0.55));
+    --loader-accent-glow: drop-shadow(0 0 7px rgba(247, 109, 87, 0.5));
+
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    min-width: 210px;
+    padding: 36px 46px 32px;
+    border-radius: 24px;
+    background: var(--loader-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--loader-border);
+    box-shadow: var(--loader-shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    user-select: none;
+    box-sizing: border-box;
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-@keyframes loadingAnimate {
-    0% {
-        border-left: solid 0vw #0162AF;
-        width: 20vw;
-    }
+html.light-mode .loading_box_outer,
+body.light-mode .loading_box_outer {
+    --loader-bg: rgba(255, 255, 255, 0.78);
+    --loader-border: rgba(255, 255, 255, 0.9);
+    --loader-shadow: 0 24px 55px rgba(3, 71, 128, 0.16), 0 0 38px rgba(1, 98, 175, 0.10), inset 0 1px 0 rgba(255, 255, 255, 1);
+    --loader-track: rgba(3, 71, 128, 0.10);
+    --loader-primary: #0162AF;
+    --loader-primary-deep: #034780;
+    --loader-accent: #F76D57;
+    --loader-accent-soft: #ff523a;
+    --loader-core: #0162AF;
+    --loader-core-glow: rgba(1, 98, 175, 0.22);
+    --loader-text: #034780;
+    --loader-bar-track: rgba(3, 71, 128, 0.10);
+    --loader-primary-glow: drop-shadow(0 0 5px rgba(1, 98, 175, 0.3));
+    --loader-accent-glow: drop-shadow(0 0 5px rgba(247, 109, 87, 0.32));
+}
 
-    100% {
-        border-left: solid 20vw #0162AF;
-        width: 0vw;
-    }
+.loading_bar {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    border: 2px solid var(--loader-track);
+    background: radial-gradient(circle, var(--loader-core) 0%, var(--loader-core) 7px, var(--loader-core-glow) 8px, transparent 22px);
+    box-sizing: border-box;
+    animation: loaderCorePulse 1.8s ease-in-out infinite;
+}
+
+.loading_bar::before,
+.loading_bar::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+
+/* Outer tapered orbital comet ring (Blue / Cyan) */
+.loading_bar::before {
+    inset: -5px;
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 95deg,
+        var(--loader-primary-deep) 220deg,
+        var(--loader-primary) 355deg,
+        transparent 360deg
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 3.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 3.5px));
+    filter: var(--loader-primary-glow);
+    animation: loaderSpinCW 1.15s linear infinite;
+}
+
+/* Inner counter-rotating accent ring (Coral) */
+.loading_bar::after {
+    inset: 11px;
+    background: conic-gradient(
+        from 180deg,
+        transparent 0deg,
+        transparent 130deg,
+        var(--loader-accent) 300deg,
+        var(--loader-accent-soft) 355deg,
+        transparent 360deg
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    filter: var(--loader-accent-glow);
+    animation: loaderSpinCCW 0.9s linear infinite;
 }
 
 .loading_label {
-    color: red;
-    font-family: sans-serif;
+    margin: 2px 0 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--loader-text);
+    text-align: center;
+    animation: loaderTextPulse 1.8s ease-in-out infinite;
+}
+
+/* Subtle indeterminate gradient shimmer bar under label */
+.loading_box_outer::after {
+    content: '';
+    width: 116px;
+    height: 3px;
+    margin-top: -6px;
+    border-radius: 999px;
+    background-color: var(--loader-bar-track);
+    background-image: linear-gradient(90deg, transparent 0%, var(--loader-primary) 35%, var(--loader-accent) 65%, transparent 100%);
+    background-size: 55% 100%;
+    background-repeat: no-repeat;
+    animation: loaderBarShimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes loaderSpinCW {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes loaderSpinCCW {
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+@keyframes loaderCorePulse {
+    0%, 100% {
+        transform: scale(0.97);
+    }
+    50% {
+        transform: scale(1.03);
+    }
+}
+
+@keyframes loaderTextPulse {
+    0%, 100% {
+        opacity: 0.72;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes loaderBarShimmer {
+    0% {
+        background-position: -120% 0;
+    }
+    100% {
+        background-position: 220% 0;
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    .loading_box_outer {
+        min-width: 180px;
+        padding: 30px 36px 26px;
+        border-radius: 20px;
+    }
+
+    .loading_bar {
+        width: 68px;
+        height: 68px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading_bar,
+    .loading_bar::before,
+    .loading_bar::after,
+    .loading_label,
+    .loading_box_outer::after {
+        animation-duration: 3.5s;
+    }
 }
 
 .plus_button {
@@ -2803,4 +2962,66 @@ body.light-mode .msg-hover-actions:hover { background: rgba(0, 0, 0, 0.1); }
 @media (max-width: 768px) { #replyingToBlock { margin-bottom: -8px; } }
 body.light-mode #replyingToBlock { background: #f0f2f5; border-bottom: 1px solid rgba(0,0,0,0.05); }
 #cancelReplyButton { position: absolute; top: 12px; right: 15px; cursor: pointer; color: #a0a0a0; font-size: 1.2em; background: none; border: none; transition: color 0.2s; }
+/* Reusable Password Visibility Toggle */
+.password-field-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-field-wrapper .inputfield,
+.password-field-wrapper .modern-input {
+    padding-right: 44px !important;
+}
+
+.password-field-wrapper input::-ms-reveal,
+.password-field-wrapper input::-ms-clear {
+    display: none;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    padding: 4px;
+    margin: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    border-radius: 6px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    line-height: 0;
+}
+
+.password-toggle-btn:hover {
+    color: #0162AF;
+    background-color: rgba(1, 98, 175, 0.08);
+}
+
+.password-toggle-btn:focus-visible {
+    outline: 2px solid #0162AF;
+    outline-offset: 2px;
+}
+
+.password-toggle-btn svg {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}
+
+body:not(.light-mode) .password-toggle-btn {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+body:not(.light-mode) .password-toggle-btn:hover {
+    color: #22d3ee;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
 #cancelReplyButton:hover { color: #F76D57; }

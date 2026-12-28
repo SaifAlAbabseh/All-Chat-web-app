@@ -212,3 +212,290 @@ window.closeCustomAlert = function() {
         }, 300);
     }
 };
+
+// --- Common Loading Spinner Component ---
+let activeLoadingTimer = null;
+let activeLoadingSocketCleanup = null;
+
+function clearActiveLoadingState() {
+    if (activeLoadingTimer !== null) {
+        clearTimeout(activeLoadingTimer);
+        activeLoadingTimer = null;
+    }
+    if (typeof activeLoadingSocketCleanup === 'function') {
+        const cleanup = activeLoadingSocketCleanup;
+        activeLoadingSocketCleanup = null;
+        cleanup();
+    }
+}
+
+function resolveSocket(socketOrGetter) {
+    if (typeof socketOrGetter === 'function') {
+        return socketOrGetter();
+    }
+    return socketOrGetter || null;
+}
+
+function updateLoadingLabel(label) {
+    const loader = document.getElementById('loading_box_outer_id');
+    if (!loader) return;
+    const text = loader.querySelector('.loading_label');
+    if (text && label) {
+        text.textContent = label;
+    }
+}
+
+function waitForSocketThenFinish(socketOrGetter, options, finish) {
+    const { maxWait = 15000, connectingLabel = 'Connecting...' } = options;
+    const ws = resolveSocket(socketOrGetter);
+
+    // No socket, already open, or already failed/closed: finish immediately.
+    if (!ws || ws.readyState !== WebSocket.CONNECTING) {
+        finish();
+        return;
+    }
+
+    updateLoadingLabel(connectingLabel);
+
+    let done = false;
+    let waitTimer = null;
+
+    const cleanup = () => {
+        if (waitTimer !== null) {
+            clearTimeout(waitTimer);
+            waitTimer = null;
+        }
+        ws.removeEventListener('open', onSettled);
+        ws.removeEventListener('error', onSettled);
+        ws.removeEventListener('close', onSettled);
+    };
+
+    const onSettled = () => {
+        if (done) return;
+        done = true;
+        cleanup();
+        if (activeLoadingSocketCleanup === cleanup) {
+            activeLoadingSocketCleanup = null;
+        }
+        finish();
+    };
+
+    activeLoadingSocketCleanup = cleanup;
+    ws.addEventListener('open', onSettled);
+    ws.addEventListener('error', onSettled);
+    ws.addEventListener('close', onSettled);
+
+    if (maxWait > 0) {
+        waitTimer = setTimeout(onSettled, maxWait);
+    }
+}
+
+function createLoadingBoxElement(label = 'Loading') {
+    const existing = document.getElementById('loading_box_outer_id');
+    if (existing) {
+        existing.remove();
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.id = 'loading_box_outer_id';
+    wrapper.className = 'loading_box_outer';
+    wrapper.setAttribute('role', 'status');
+    wrapper.setAttribute('aria-live', 'polite');
+
+    const spinner = document.createElement('div');
+    spinner.className = 'loading_bar';
+
+    const text = document.createElement('h3');
+    text.className = 'loading_label';
+    text.textContent = label;
+
+    wrapper.appendChild(spinner);
+    wrapper.appendChild(text);
+    return wrapper;
+}
+
+function hideMainBoxBeforeLoading(boxId, options = {}) {
+    if (!boxId) return;
+    const { immediate = false, fadeOutDuration = 300 } = options;
+    const el = document.getElementById(boxId);
+    if (!el) return;
+
+    el.style.pointerEvents = 'none';
+    el.style.userSelect = 'none';
+
+    if (immediate || !window.jQuery) {
+        el.style.opacity = '0';
+    } else {
+        $(el).stop(true, true).animate({ opacity: 0 }, fadeOutDuration);
+    }
+}
+
+function showLoadingBox(options = {}) {
+    const {
+        label = 'Loading',
+        immediate = false,
+        fadeInDuration = 1000
+    } = options;
+
+    const loader = createLoadingBoxElement(label);
+    if (immediate || !window.jQuery) {
+        loader.style.opacity = '1';
+        document.body.appendChild(loader);
+    } else {
+        loader.style.opacity = '0';
+        document.body.appendChild(loader);
+        $(loader).stop(true, true).animate({ opacity: 1 }, fadeInDuration);
+    }
+    return loader;
+}
+
+function hideLoadingBox(boxId = null, options = {}) {
+    const { immediate = true, fadeOutDuration = 1000 } = options;
+    clearActiveLoadingState();
+
+    if (boxId) {
+        const el = document.getElementById(boxId);
+        if (el) {
+            el.style.pointerEvents = 'all';
+            el.style.userSelect = 'auto';
+            if (immediate || !window.jQuery) {
+                if (window.jQuery) {
+                    $(el).stop(true, true);
+                }
+                el.style.opacity = '1';
+            } else {
+                $(el).stop(true, true).animate({ opacity: 1 }, fadeOutDuration);
+            }
+        }
+    }
+
+    const loader = document.getElementById('loading_box_outer_id');
+    if (!loader) return;
+
+    if (immediate || !window.jQuery) {
+        if (window.jQuery) {
+            $(loader).stop(true, true);
+        }
+        loader.remove();
+    } else {
+        $(loader).stop(true, true).animate({ opacity: 0 }, fadeOutDuration, function() {
+            loader.remove();
+        });
+    }
+}
+
+function returnAfterLoading(boxId, options = {}) {
+    const {
+        duration = 5000,
+        fadeOutDuration = 1000,
+        onComplete = null,
+        socket = null,
+        maxWait = 15000,
+        connectingLabel = 'Connecting...'
+    } = options;
+
+    clearActiveLoadingState();
+
+    const finish = () => {
+        if (typeof onComplete === 'function') {
+            onComplete();
+            return;
+        }
+        hideLoadingBox(boxId, { immediate: false, fadeOutDuration });
+    };
+
+    activeLoadingTimer = setTimeout(function() {
+        activeLoadingTimer = null;
+        if (socket) {
+            waitForSocketThenFinish(socket, { maxWait, connectingLabel }, finish);
+        } else {
+            finish();
+        }
+    }, duration);
+}
+
+function startLoading(boxId, options = {}) {
+    const {
+        label = 'Loading',
+        duration = 5000,
+        immediateHide = false,
+        fadeOutDuration = 300,
+        fadeInDuration = 1000,
+        returnFadeDuration = 1000,
+        immediateShow = false,
+        onComplete = null,
+        socket = null,
+        maxWait = 15000,
+        connectingLabel = 'Connecting...'
+    } = options;
+
+    hideMainBoxBeforeLoading(boxId, {
+        immediate: immediateHide,
+        fadeOutDuration
+    });
+    showLoadingBox({
+        label,
+        immediate: immediateShow,
+        fadeInDuration
+    });
+    returnAfterLoading(boxId, {
+        duration,
+        fadeOutDuration: returnFadeDuration,
+        onComplete,
+        socket,
+        maxWait,
+        connectingLabel
+    });
+}
+
+// --- Reusable Password Visibility Toggle ---
+const PASSWORD_EYE_OPEN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+const PASSWORD_EYE_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+
+function setPasswordVisibility(input, btn, visible) {
+    input.type = visible ? 'text' : 'password';
+    btn.innerHTML = visible ? PASSWORD_EYE_OFF_SVG : PASSWORD_EYE_OPEN_SVG;
+    btn.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    btn.setAttribute('title', visible ? 'Hide password' : 'Show password');
+    btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+}
+
+function initPasswordToggles(root = document) {
+    const inputs = root.querySelectorAll('input[data-password-toggle]');
+    inputs.forEach(input => {
+        if (input.dataset.passwordToggleInitialized === 'true') return;
+        input.dataset.passwordToggleInitialized = 'true';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'password-field-wrapper';
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'password-toggle-btn';
+        setPasswordVisibility(input, btn, false);
+
+        btn.addEventListener('click', () => {
+            setPasswordVisibility(input, btn, input.type === 'password');
+        });
+
+        wrapper.appendChild(btn);
+
+        if (input.form && !input.form.dataset.passwordToggleResetBound) {
+            input.form.dataset.passwordToggleResetBound = 'true';
+            input.form.addEventListener('reset', () => {
+                input.form.querySelectorAll('input[data-password-toggle]').forEach(pw => {
+                    const toggleBtn = pw.parentElement && pw.parentElement.querySelector('.password-toggle-btn');
+                    if (toggleBtn) setPasswordVisibility(pw, toggleBtn, false);
+                });
+            });
+        }
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initPasswordToggles());
+} else {
+    initPasswordToggles();
+}

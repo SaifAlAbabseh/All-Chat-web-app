@@ -461,7 +461,7 @@ require_once(dirname(__DIR__, 2) . '/ws_auth.php');
             <a href="../" class="backButton">🔙 Back</a>
         </div>
         <center>
-            <div class="main_chat_box">
+            <div class="main_chat_box" id="main_chat_box_id">
                 <?php
                 $bg_path = "../../Extra/styles/images/chat_backgrounds/bg_g" . $_REQUEST["group_id"] . ".png";
                 $bg_url = "../View_Background/?tname=g" . $_REQUEST["group_id"] . "&v=" . time();
@@ -783,6 +783,16 @@ require_once(dirname(__DIR__, 2) . '/ws_auth.php');
             var wsHost = "<?php echo getVarFromEnv('WS_URL') ?: (isset($_SERVER['HTTP_HOST']) ? explode(':', $_SERVER['HTTP_HOST'])[0] . ':'.getVarFromEnv('WS_PORT') : 'localhost:'.getVarFromEnv('WS_PORT')); ?>";
             var wsUrl = protocol + wsHost + '?token=' + encodeURIComponent(wsToken);
             ws = new WebSocket(wsUrl);
+
+            startLoading('main_chat_box_id', {
+                label: 'Connecting...',
+                duration: 0,
+                immediateHide: true,
+                immediateShow: true,
+                returnFadeDuration: 300,
+                socket: ws,
+                connectingLabel: 'Connecting...'
+            });
 
             ws.onmessage = function(event) {
                 var res = JSON.parse(event.data);

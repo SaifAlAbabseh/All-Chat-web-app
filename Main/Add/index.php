@@ -202,52 +202,6 @@ require_once(dirname(__DIR__, 2) . '/common.php');
             });
         }
     </script>
-    <script>
-        function hideMainBoxBeforeLoading(box_id) {
-            $("#" + box_id + "").css({
-                'pointer-events': 'none',
-                'user-select': 'none'
-            });
-            $("#" + box_id + "").animate({
-                opacity: 0
-            }, 300);
-        }
-
-        function showLoadingBox() {
-            let temp = document.createElement('div');
-            temp.setAttribute('id', 'loading_box_outer_id');
-            temp.setAttribute('class', 'loading_box_outer');
-            temp.innerHTML = '<div class=loading_bar></div><h3 class=loading_label>Loading</h3>';
-            temp.style.opacity = '0';
-            document.body.appendChild(temp);
-            $('#loading_box_outer_id').animate({
-                opacity: 1
-            }, 1000);
-        }
-
-        function returnAfterLoading(box_id) {
-            setTimeout(function() {
-                $("#" + box_id + "").css({
-                    'pointer-events': 'all'
-                });
-                $("#" + box_id + "").animate({
-                    opacity: 1
-                }, 1000);
-                $('#loading_box_outer_id').animate({
-                    opacity: 0
-                }, 1000);
-                $('#loading_box_outer_id').css({
-                    'z-index': '-100'
-                });
-            }, 5000);
-        }
-
-        function startLoading(box_id) {
-            hideMainBoxBeforeLoading(box_id);
-            showLoadingBox();
-            returnAfterLoading(box_id);
-        }
-    </script>
 </head>
 
 <body>
@@ -281,7 +235,7 @@ require_once(dirname(__DIR__, 2) . '/common.php');
 </html>
 <?php
 if (isset($_POST) && isset($_POST["addFriendButton"])) {
-    echo "<script>startLoading('whole_box');</script>";
+    echo "<script>startLoading('whole_box', { socket: () => window.wsAddFriend, connectingLabel: 'Connecting...' });</script>";
     extract($_POST);
     $fusername = $friendUsername;
     $you = $_SESSION["who"];
@@ -346,6 +300,7 @@ if (isset($_POST) && isset($_POST["addFriendButton"])) {
                                     var wsHost = '" . (getenv('WS_URL') ?: (isset($_SERVER['HTTP_HOST']) ? explode(':', $_SERVER['HTTP_HOST'])[0] . ':'.getVarFromEnv('WS_PORT') : 'localhost:'.getVarFromEnv('WS_PORT'))) . "';
                                     var wsUrl = protocol + wsHost + '?token=' + encodeURIComponent(wsToken);
                                     var wsTemp = new WebSocket(wsUrl);
+                                    window.wsAddFriend = wsTemp;
                                     wsTemp.onopen = function() {
                                         wsTemp.send(JSON.stringify({
                                             type: 'notification',
