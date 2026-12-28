@@ -131,6 +131,30 @@ require_once(dirname(__DIR__, 3) . '/common.php');
             border-color: rgba(0,0,0,0.2) !important;
             color: #034780 !important;
         }
+        .password-field-wrapper {
+            flex: 1;
+            min-width: 0;
+        }
+        html:not(.light-mode) body:not(.light-mode) .password-toggle-btn:hover {
+            color: #F76D57;
+            background-color: rgba(247, 109, 87, 0.12);
+        }
+        html.light-mode .password-toggle-btn,
+        body.light-mode .password-toggle-btn {
+            color: #486581;
+        }
+        html.light-mode .password-toggle-btn:hover,
+        body.light-mode .password-toggle-btn:hover {
+            color: #034780;
+            background-color: rgba(3, 71, 128, 0.08);
+        }
+        html.light-mode .password-toggle-btn:focus-visible,
+        body.light-mode .password-toggle-btn:focus-visible {
+            outline-color: #034780;
+        }
+        html:not(.light-mode) body:not(.light-mode) .password-toggle-btn:focus-visible {
+            outline-color: #F76D57;
+        }
     </style>
     <script>
         const currentTheme = localStorage.getItem('theme') || 'dark';
@@ -155,20 +179,20 @@ require_once(dirname(__DIR__, 3) . '/common.php');
         <form action="" method="POST">
             <div class="modern-input-group">
                 <label>Current Password</label>
-                <input type="password" required name="currentPass" class="modern-input" placeholder="Enter current password...">
+                <input type="password" required name="currentPass" class="modern-input" placeholder="Enter current password..." data-password-toggle>
             </div>
             
             <div class="modern-input-group">
                 <label>New Password</label>
                 <div style="display:flex; gap: 10px;">
-                    <input type="password" required name="newPass" class="modern-input" placeholder="Enter new password...">
-                    <div class="i" id="passreq" style="display:flex; align-items:center; justify-content:center; width: 45px; border-radius: 12px; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); transition: all 0.3s ease;">i</div>
+                    <input type="password" required name="newPass" class="modern-input" placeholder="Enter new password..." data-password-toggle>
+                    <div class="i" id="passreq" style="flex-shrink:0; display:flex; align-items:center; justify-content:center; width: 45px; border-radius: 12px; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); transition: all 0.3s ease;">i</div>
                 </div>
             </div>
             
             <div class="modern-input-group">
                 <label>Confirm New Password</label>
-                <input type="password" required name="confirmNewPass" class="modern-input" placeholder="Confirm new password...">
+                <input type="password" required name="confirmNewPass" class="modern-input" placeholder="Confirm new password..." data-password-toggle>
             </div>
             
             <div style="margin-top: 30px;">

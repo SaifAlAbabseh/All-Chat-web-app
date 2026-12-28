@@ -3015,11 +3015,11 @@ body.light-mode #replyingToBlock { background: #f0f2f5; border-bottom: 1px solid
     pointer-events: none;
 }
 
-body:not(.light-mode) .password-toggle-btn {
+html:not(.light-mode) body:not(.light-mode) .password-toggle-btn {
     color: rgba(255, 255, 255, 0.65);
 }
 
-body:not(.light-mode) .password-toggle-btn:hover {
+html:not(.light-mode) body:not(.light-mode) .password-toggle-btn:hover {
     color: #22d3ee;
     background-color: rgba(255, 255, 255, 0.1);
 }
